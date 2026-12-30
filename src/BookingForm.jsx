@@ -14,6 +14,7 @@ export default function BookingForm({initialRoomId, initialDate}) {
   const [repeatWeekly, setRepeatWeekly] = useState(false);
   const [weeks, setWeeks] = useState(4);
   const [conflictModal, setConflictModal] = useState(null);
+  const [offerWait, setOfferWait] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
@@ -34,6 +35,7 @@ export default function BookingForm({initialRoomId, initialDate}) {
       setRepeatWeekly(false);
       setWeeks(4);
       setConflictModal(null);
+      setOfferWait(false);
       setMessage('');
       setIsError(false);
     }
@@ -57,7 +59,8 @@ export default function BookingForm({initialRoomId, initialDate}) {
     return '';
   };
 
-  const sendBookingRequest = async (skipConflicts = false) => {
+  const sendBookingRequest = async (skipConflicts = false, wait = false) => {
+    setOfferWait(false);
     setSubmitting(true);
     setMessage('');
     setIsError(false);
@@ -65,6 +68,7 @@ export default function BookingForm({initialRoomId, initialDate}) {
       const payload = {
         ...form,
         title: form.title.trim(),
+        wait,
         ...(repeatWeekly
           ? {repeatWeekly: true, weeks: Number(weeks), skipConflicts}
           : {}),
@@ -86,6 +90,7 @@ export default function BookingForm({initialRoomId, initialDate}) {
 
       setConflictModal(null);
       if (!response.ok) {
+        setOfferWait(response.status === 409 && !repeatWeekly && !wait);
         setIsError(true);
         setMessage(result.error || 'Không thể đặt phòng');
         return;
@@ -93,9 +98,11 @@ export default function BookingForm({initialRoomId, initialDate}) {
 
       setIsError(false);
       setMessage(
-        repeatWeekly
-          ? `Đã đặt ${result.createdCount} buổi hằng tuần`
-          : 'Đã đặt phòng',
+        wait
+          ? `Đã vào hàng chờ · Lượt #${result.id}`
+          : repeatWeekly
+            ? `Đã đặt ${result.createdCount} buổi hằng tuần`
+            : 'Đã đặt phòng',
       );
     } catch {
       setConflictModal(null);
@@ -120,7 +127,11 @@ export default function BookingForm({initialRoomId, initialDate}) {
   return (
     <section className="page-section">
       <h1 className="page-title">Đặt phòng</h1>
-      <form className="booking-form card" onSubmit={submit}>
+      <form
+        className="booking-form card"
+        onChange={() => setOfferWait(false)}
+        onSubmit={submit}
+      >
         <label className="form-label">
           <span>Phòng</span>
           <select className="form-control" {...field('roomId')}>
@@ -188,6 +199,21 @@ export default function BookingForm({initialRoomId, initialDate}) {
           </button>
         </div>
         {message && <p className={`feedback ${isError ? 'error' : 'success'}`}>{message}</p>}
+        {offerWait && (
+          <div className="wait-offer">
+            <p className="muted-text">
+              Khi có người hủy, hệ thống sẽ tự đặt chỗ cho bạn theo thứ tự đăng ký.
+            </p>
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={submitting}
+              onClick={() => sendBookingRequest(false, true)}
+            >
+              Vào danh sách chờ
+            </button>
+          </div>
+        )}
       </form>
 
       {conflictModal && (

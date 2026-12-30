@@ -426,3 +426,15 @@ body {
     align-items: stretch;
   }
 }
+
+.status-badge.waiting {
+  background: #fff1cd;
+  color: #764300;
+}
+
+.wait-offer {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

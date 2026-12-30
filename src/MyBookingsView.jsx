@@ -39,12 +39,7 @@ export default function MyBookingsView() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Không thể hủy lịch');
-      const cancelledIds = new Set(
-        Array.isArray(result.cancelledIds) ? result.cancelledIds : [confirmTarget.id],
-      );
-      setBookings((prev) =>
-        prev.map((item) => (cancelledIds.has(item.id) ? {...item, status: 'cancelled'} : item)),
-      );
+      await loadBookings();
       setConfirmTarget(null);
     } catch (err) {
       setError(err.message);
@@ -52,6 +47,8 @@ export default function MyBookingsView() {
       setCancelling(false);
     }
   };
+
+  const leaving = confirmTarget?.status === 'waiting';
 
   return (
     <section className="page-section">
@@ -67,6 +64,7 @@ export default function MyBookingsView() {
         <div className="card-grid">
           {bookings.map((booking) => {
             const isBooked = booking.status === 'booked';
+            const waiting = booking.status === 'waiting';
             return (
               <article key={booking.id} className="card">
                 <h2 className="card-title">{booking.title}</h2>
@@ -75,19 +73,19 @@ export default function MyBookingsView() {
                   {formatDateVN(booking.date)} · {booking.startTime}–{booking.endTime}
                 </p>
                 <div className="status-row">
-                  <span className={`status-badge ${isBooked ? 'booked' : 'cancelled'}`}>
-                    {isBooked ? 'Đã đặt' : 'Đã hủy'}
+                  <span className={`status-badge ${waiting ? 'waiting' : isBooked ? 'booked' : 'cancelled'}`}>
+                    {waiting ? 'Đang chờ' : isBooked ? 'Đã đặt' : 'Đã hủy'}
                   </span>
                   {booking.seriesId && <span className="series-badge">Lặp hằng tuần</span>}
                 </div>
-                {isBooked && (
+                {(isBooked || waiting) && (
                   <div className="card-actions">
                     <button
                       type="button"
                       className="btn-cancel"
                       onClick={() => setConfirmTarget(booking)}
                     >
-                      Hủy lịch
+                      {waiting ? 'Rời hàng chờ' : 'Hủy lịch'}
                     </button>
                   </div>
                 )}
@@ -107,10 +105,10 @@ export default function MyBookingsView() {
             onClick={(event) => event.stopPropagation()}
           >
             <h2 id="cancel-dialog-title" className="modal-title">
-              Xác nhận hủy lịch
+              {leaving ? 'Xác nhận rời hàng chờ' : 'Xác nhận hủy lịch'}
             </h2>
             <p className="modal-body">
-              Bạn có chắc muốn hủy lịch &ldquo;{confirmTarget.title}&rdquo; tại {confirmTarget.roomName} vào{' '}
+              Bạn có chắc muốn {leaving ? 'rời hàng chờ cho' : 'hủy lịch'} &ldquo;{confirmTarget.title}&rdquo; tại {confirmTarget.roomName} vào{' '}
               {formatDateVN(confirmTarget.date)} ({confirmTarget.startTime}–{confirmTarget.endTime})?
             </p>
             <div className="modal-actions">
@@ -148,7 +146,7 @@ export default function MyBookingsView() {
                   disabled={cancelling}
                   onClick={() => handleConfirmCancel('single')}
                 >
-                  {cancelling ? 'Đang hủy...' : 'Xác nhận hủy'}
+                  {cancelling ? 'Đang hủy...' : leaving ? 'Xác nhận rời' : 'Xác nhận hủy'}
                 </button>
               )}
             </div>

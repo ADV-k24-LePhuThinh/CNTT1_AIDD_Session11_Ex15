@@ -13,7 +13,7 @@ function scenario(name, run) {
       const row = (await app.listBookings()).find((b) => b.title === title);
       if (extra.wait) {
         assert.equal(row.status, 'waiting');
-        assert.equal(row.id, res.body.id);
+        assert.equal(res.body.id, row.id);
       } else {
         assert.equal(row.status, 'booked');
       }

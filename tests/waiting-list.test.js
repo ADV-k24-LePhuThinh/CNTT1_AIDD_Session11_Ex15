@@ -52,3 +52,35 @@ scenario('AC3: rời hàng chờ vẫn giữ dòng lịch sử', async ({app, cr
   assert.equal((await app.book({title: 'B2', wait: true})).status, 201);
   assert.deepEqual(await states(), ['booked', 'cancelled', 'waiting']);
 });
+
+// Lô 2 — AC2, AC4
+scenario('AC2: hủy lịch tự chuyển lượt chờ theo thứ tự đăng ký', async ({app, create, cancel, states}) => {
+  const a = await create('A');
+  assert.equal((await app.book({date: '2099-03-02', title: 'X'})).status, 409);
+  const b = await create('B', {wait: true});
+  const c = await create('C', {wait: true, owner: 'Hà'});
+  await create('D', {wait: true});
+  await cancel(b); // rời hàng: dòng cancelled, không kéo ai
+  await cancel(a); // A hủy → C được đặt, D vẫn chờ
+  assert.deepEqual(await states(), ['cancelled', 'cancelled', 'booked', 'waiting']);
+  await cancel(c); // C hủy → D được đặt
+  assert.deepEqual(await states(), ['cancelled', 'cancelled', 'cancelled', 'booked']);
+});
+
+scenario('AC2: trùng một phần vẫn chờ, người sau đủ chỗ được đặt, chạm đầu giờ thì hợp lệ', async ({create, cancel, states}) => {
+  const a = await create('A');
+  await create('B', {startTime: '10:00', endTime: '11:00'});
+  await create('C', {wait: true, startTime: '09:30', endTime: '10:30'});
+  await create('D', {wait: true});
+  await cancel(a);
+  assert.deepEqual(await states(), ['cancelled', 'booked', 'waiting', 'booked']);
+});
+
+scenario('AC4: hủy cả chuỗi thì xét từng ngày, phòng khác không ảnh hưởng', async ({create, cancel, states}) => {
+  const a = await create('A', {repeatWeekly: true, weeks: 2}); // 2099-03-02, 2099-03-09
+  await create('B', {roomId: 2});
+  await create('C', {wait: true});
+  await create('D', {wait: true, date: '2099-03-09'});
+  await cancel(a);
+  assert.deepEqual(await states(), ['cancelled', 'cancelled', 'booked', 'booked', 'booked']);
+});

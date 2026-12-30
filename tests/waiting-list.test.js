@@ -44,7 +44,7 @@ scenario('AC1: chỉ chờ lịch đơn bị trùng khi chọn rõ', async ({app
   await create('B', {wait: true});
 });
 
-scenario('AC3: rời hàng chờ vẫn giữ dòng lịch sử', async ({create, cancel, states}) => {
+scenario('AC3: rời hàng chờ vẫn giữ dòng lịch sử', async ({app, create, cancel, states}) => {
   await create('A');
   await cancel(await create('B', {wait: true}));
   assert.deepEqual(await states(), ['booked', 'cancelled']);

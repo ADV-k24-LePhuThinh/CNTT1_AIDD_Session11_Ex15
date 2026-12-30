@@ -111,6 +111,7 @@ createServer(async (request, response) => {
       repeatWeekly = false,
       weeks,
       skipConflicts = false,
+      wait = false,
     } = JSON.parse(raw);
 
     const isValidDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
@@ -118,12 +119,23 @@ createServer(async (request, response) => {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
     }
 
+    if (wait && repeatWeekly) return send(response, 400, {error: 'Chỉ xếp hàng chờ cho lịch đơn'});
+
     const clashStmt = db.prepare(
       "SELECT id FROM bookings WHERE room_id = ? AND date = ? AND status = 'booked' AND start_time < ? AND end_time > ?",
     );
 
     if (!repeatWeekly) {
       const clash = clashStmt.get(roomId, date, endTime, startTime);
+      if (wait) {
+        if (!clash) return send(response, 409, {error: 'Phòng đã trống, hãy đặt lại'});
+        const entry = db
+          .prepare(
+            "INSERT INTO bookings (room_id, owner, title, date, start_time, end_time, status) VALUES (?, ?, ?, ?, ?, ?, 'waiting')",
+          )
+          .run(roomId, owner, title, date, startTime, endTime);
+        return send(response, 201, {id: Number(entry.lastInsertRowid), status: 'waiting'});
+      }
       if (clash) return send(response, 409, {error: 'Phòng đã có người đặt trong giờ này'});
       db.prepare("INSERT INTO bookings (room_id, owner, title, date, start_time, end_time, status) VALUES (?, ?, ?, ?, ?, ?, 'booked')").run(
         roomId, owner, title, date, startTime, endTime,
@@ -209,7 +221,7 @@ createServer(async (request, response) => {
         );
       }
     } else {
-      if (existing.status === 'booked') {
+      if (existing.status === 'booked' || existing.status === 'waiting') {
         db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
         cancelledIds = [bookingId];
       }

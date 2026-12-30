@@ -1,0 +1,21 @@
+✔ đặt được một lịch hợp lệ (353.6438ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (9.5576ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (19.58ms)
+✔ hai lịch liền kề đều được nhận (28.6625ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (26.3501ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (14.4425ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (29.7993ms)
+✔ hủy lịch không tồn tại trả 404 (5.0819ms)
+✔ AC1: chỉ chờ lịch đơn bị trùng khi chọn rõ (436.1691ms)
+✔ AC3: rời hàng chờ vẫn giữ dòng lịch sử (335.8523ms)
+✔ AC2: hủy lịch tự chuyển lượt chờ theo thứ tự đăng ký (309.4016ms)
+✔ AC2: trùng một phần vẫn chờ, người sau đủ chỗ được đặt, chạm đầu giờ thì hợp lệ (349.1029ms)
+✔ AC4: hủy cả chuỗi thì xét từng ngày, phòng khác không ảnh hưởng (356.032ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1989.8031

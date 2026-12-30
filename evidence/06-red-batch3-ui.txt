@@ -1,0 +1,48 @@
+App listening on port 54925
+Traceback (most recent call last):
+  File "D:\Work\Rikkei\AI Driven\BT\BT11\ex15\app\ui_check.py", line 70, in <module>
+    exercise(browser.new_page(), 'http://127.0.0.1:' + port)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Work\Rikkei\AI Driven\BT\BT11\ex15\app\ui_check.py", line 31, in exercise
+    click('Vào danh sách chờ')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Work\Rikkei\AI Driven\BT\BT11\ex15\app\ui_check.py", line 15, in click
+    page.get_by_role('button', name=text, exact=True).click()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\lephu\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\sync_api\_generated.py", line 11045, in click
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.click(
+        ^^^^^^^^^^^^^^^^^^^^^
+    ...<11 lines>...
+        )
+        ^
+    )
+    ^
+  File "C:\Users\lephu\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "C:\Users\lephu\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\locator.py", line 222, in click
+    return await self._frame.click(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<13 lines>...
+    )
+    ^
+  File "C:\Users\lephu\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\frame.py", line 587, in click
+    return await self._channel.click(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<13 lines>...
+    )
+    ^
+  File "C:\Users\lephu\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\lephu\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lephu\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 3000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Vào danh sách chờ", exact=True)
+

@@ -1,0 +1,95 @@
+✔ AC1: chỉ chờ lịch đơn bị trùng khi chọn rõ (404.9217ms)
+✔ AC3: rời hàng chờ vẫn giữ dòng lịch sử (429.0964ms)
+✖ AC2: hủy lịch tự chuyển lượt chờ theo thứ tự đăng ký (384.7197ms)
+✖ AC2: trùng một phần vẫn chờ, người sau đủ chỗ được đặt, chạm đầu giờ thì hợp lệ (335.77ms)
+✖ AC4: hủy cả chuỗi thì xét từng ngày, phòng khác không ảnh hưởng (282.2257ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1994.2647
+
+✖ failing tests:
+
+test at tests\waiting-list.test.js:6:3
+✖ AC2: hủy lịch tự chuyển lượt chờ theo thứ tự đăng ký (384.7197ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'cancelled',
+      'cancelled',
+  -   'booked',
+      'waiting',
+  +   'waiting'
+    ]
+  
+      at file:///D:/Work/Rikkei/AI%20Driven/BT/BT11/ex15/app/tests/waiting-list.test.js:65:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///D:/Work/Rikkei/AI%20Driven/BT/BT11/ex15/app/tests/waiting-list.test.js:34:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'cancelled', 'cancelled', 'waiting', 'waiting' ],
+    expected: [ 'cancelled', 'cancelled', 'booked', 'waiting' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\waiting-list.test.js:6:3
+✖ AC2: trùng một phần vẫn chờ, người sau đủ chỗ được đặt, chạm đầu giờ thì hợp lệ (335.77ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'cancelled',
+      'booked',
+      'waiting',
+  +   'waiting'
+  -   'booked'
+    ]
+  
+      at file:///D:/Work/Rikkei/AI%20Driven/BT/BT11/ex15/app/tests/waiting-list.test.js:76:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///D:/Work/Rikkei/AI%20Driven/BT/BT11/ex15/app/tests/waiting-list.test.js:34:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'cancelled', 'booked', 'waiting', 'waiting' ],
+    expected: [ 'cancelled', 'booked', 'waiting', 'booked' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\waiting-list.test.js:6:3
+✖ AC4: hủy cả chuỗi thì xét từng ngày, phòng khác không ảnh hưởng (282.2257ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'cancelled',
+  -   'cancelled',
+      'booked',
+      'booked',
+  +   'waiting',
+  +   'waiting'
+  -   'booked'
+    ]
+  
+      at file:///D:/Work/Rikkei/AI%20Driven/BT/BT11/ex15/app/tests/waiting-list.test.js:85:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///D:/Work/Rikkei/AI%20Driven/BT/BT11/ex15/app/tests/waiting-list.test.js:34:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'cancelled', 'booked', 'booked', 'waiting', 'waiting' ],
+    expected: [ 'cancelled', 'cancelled', 'booked', 'booked', 'booked' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

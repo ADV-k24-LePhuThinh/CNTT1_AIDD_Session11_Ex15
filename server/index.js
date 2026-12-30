@@ -67,6 +67,26 @@ const serveFrontend = (request, response, pathname) => {
   return response.end('Not found');
 };
 
+const clashStmt = db.prepare(
+  "SELECT id FROM bookings WHERE room_id = ? AND date = ? AND status = 'booked' AND start_time < ? AND end_time > ?",
+);
+
+// Sau khi lịch booked bị hủy: xét hàng chờ cùng phòng + ngày theo id tăng dần,
+// tự đặt mọi lượt có khoảng [start, end) trống hoàn toàn. Trả id các lượt được đặt.
+function promote(bookingId) {
+  const slot = db.prepare('SELECT room_id AS roomId, date FROM bookings WHERE id = ?').get(bookingId);
+  const queue = db
+    .prepare("SELECT id, start_time AS startTime, end_time AS endTime FROM bookings WHERE room_id = ? AND date = ? AND status = 'waiting' ORDER BY id")
+    .all(slot.roomId, slot.date);
+  const promoted = [];
+  for (const row of queue) {
+    if (clashStmt.get(slot.roomId, slot.date, row.endTime, row.startTime)) continue;
+    db.prepare("UPDATE bookings SET status = 'booked' WHERE id = ? AND status = 'waiting'").run(row.id);
+    promoted.push(row.id);
+  }
+  return promoted;
+}
+
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (request.method === 'GET' && url.pathname === '/api/health') {
@@ -209,22 +229,32 @@ createServer(async (request, response) => {
     if (!existing) return send(response, 404, {error: 'Không tìm thấy lịch đặt'});
 
     let cancelledIds = [];
-    if (scope === 'following' && existing.seriesId) {
-      cancelledIds = db
-        .prepare("SELECT id FROM bookings WHERE series_id = ? AND date >= ? AND status = 'booked' ORDER BY date ASC, id ASC")
-        .all(existing.seriesId, existing.date)
-        .map((row) => row.id);
-      if (cancelledIds.length > 0) {
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE series_id = ? AND date >= ? AND status = 'booked'").run(
-          existing.seriesId,
-          existing.date,
-        );
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      if (scope === 'following' && existing.seriesId) {
+        cancelledIds = db
+          .prepare("SELECT id FROM bookings WHERE series_id = ? AND date >= ? AND status = 'booked' ORDER BY date ASC, id ASC")
+          .all(existing.seriesId, existing.date)
+          .map((row) => row.id);
+        if (cancelledIds.length > 0) {
+          db.prepare("UPDATE bookings SET status = 'cancelled' WHERE series_id = ? AND date >= ? AND status = 'booked'").run(
+            existing.seriesId,
+            existing.date,
+          );
+        }
+      } else {
+        if (existing.status === 'booked' || existing.status === 'waiting') {
+          db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
+          cancelledIds = [bookingId];
+        }
       }
-    } else {
-      if (existing.status === 'booked' || existing.status === 'waiting') {
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
-        cancelledIds = [bookingId];
+      if (existing.status === 'booked') {
+        for (const id of cancelledIds) promote(id);
       }
+      db.exec('COMMIT');
+    } catch {
+      db.exec('ROLLBACK');
+      return send(response, 500, {error: 'Không thể cập nhật lịch và hàng chờ'});
     }
 
     return send(response, 200, {ok: true, id: bookingId, status: 'cancelled', cancelledIds});

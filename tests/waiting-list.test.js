@@ -21,7 +21,7 @@ function scenario(name, run) {
     }
 
     const cancel = async (id) => {
-      const res = await app.api(`/api/bookings/${id}/cancel`, 'PATCH', {scope: 'single'});
+      const res = await app.api(`/api/bookings/${id}/cancel`, 'PATCH', {scope: 'following'});
       assert.equal(res.status, 200);
     };
 
